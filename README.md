@@ -18,11 +18,23 @@ Five free, open-source, Arabic-first browser extensions (Chrome + Firefox, Manif
 - **Privacy**: no accounts, no analytics, no tracking. Text leaves the device only when the user explicitly presses an AI button.
 - **No build step**: every extension folder is self-contained — load it unpacked and it works.
 
+## Design
+
+All five extensions share one visual system, so the family looks and behaves the same:
+
+- **Tokens** — `shared/tokens.css` holds colour, spacing, radius, type and motion tokens for light and dark. Each extension picks its accent with `data-ext` on `<html>`; the accent is used for identity and small details, not as decoration.
+- **Look** — near-monochrome chrome, 1px hairline borders instead of drop shadows, tight heading tracking, solid ink primary buttons. Inspired by the Vercel / v0 (Geist) house style; patterns borrowed, nothing copied.
+- **Typography** — IBM Plex Sans Arabic (400/700) is bundled in `shared/fonts` (~125 KB, SIL OFL, licence included) so Arabic renders the same on Windows, macOS and Linux instead of falling back to Tahoma.
+- **Icons** — `shared/icons.js` is an inline-SVG set (24px grid, 1.8 stroke). No emoji and no icon font, so nothing depends on a glyph being installed.
+- **Dark mode** — every surface follows `prefers-color-scheme` with no flash and no toggle to keep in sync.
+- **RTL** — layouts use logical properties (`inset-inline-start`, `margin-block`, …) so right-to-left is the default rather than a patch.
+- **States** — designed loaders, empty states, hover/press/focus states, and `prefers-reduced-motion` support.
+
 ## Repo layout
 
 ```
 extensions/<name>/   self-contained extension (manifest, content, background, popup, options, vendor/)
-shared/              shared modules (AI client, Arabic helpers, prompts, panel styles) — synced into extensions/*/vendor by scripts/sync-shared.mjs
+shared/              shared modules (design tokens, UI css, icon set, AI client, Arabic helpers, prompts, panel styles) + bundled font — synced into extensions/*/vendor by scripts/sync-shared.mjs
 tests/               node:test unit tests for the pure logic
 scripts/             sync, icons, local demo server
 demo/                local demo page for manual testing
@@ -32,7 +44,7 @@ demo/                local demo page for manual testing
 
 ```bash
 npm run sync    # copy shared modules into extensions/*/vendor
-npm test        # run unit tests (29 tests)
+npm test        # run unit tests (32 tests)
 npm run demo    # serve demo/ and tests/fixtures locally
 npm run icons   # regenerate extension icons (needs Python + PIL)
 ```
