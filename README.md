@@ -10,7 +10,7 @@ Five free, open-source, Arabic-first browser extensions (Chrome + Firefox, Manif
 | [Mulakhas ملخص](extensions/mulakhas) | YouTube summaries in Arabic with clickable timestamps + free transcript browser. | ملخص يوتيوب بالعربية مع روابط زمنية |
 | [Qari قارئ](extensions/qari) | Reads pages aloud in Arabic, enlarges fonts, dyslexia mode, «بسّطها» simplification. | قراءة صوتية وتكبير خط وتبسيط النص |
 | [Sakina سكينة](extensions/sakina) | Blocks distracting sites during prayer times (auto-calculated per city) and study sessions. No skip button. | حجب المواقع وقت الصلاة والمذاكرة بدون زر تخطي |
-| [Sahih صحيح](extensions/sahih) | Fixes common Arabic spelling mistakes (hamza, ة/ه, ى/ي) inside any text box, offline and free. | مدقق إملائي عربي يعمل في أي مربع نص |
+| [Sahih صحيح](extensions/sahih) | Fixes common Arabic spelling mistakes (hamza, ة/ه, ى/ي) inside any text box. Rule engine runs offline; the optional deeper AI pass sends the text to your chosen provider (BYOK). | مدقق إملائي عربي يعمل في أي مربع نص |
 
 ## Principles
 
