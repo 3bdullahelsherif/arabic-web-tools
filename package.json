@@ -8,7 +8,8 @@
     "sync": "node scripts/sync-shared.mjs",
     "test": "node --test tests/*.test.mjs",
     "demo": "node scripts/serve.mjs",
-    "icons": "python3 scripts/icons.py"
+    "icons": "python3 scripts/icons.py",
+    "clean-validate": "node scripts/clean-validate.mjs"
   },
   "devDependencies": {
     "puppeteer-core": "^25.19.0"
