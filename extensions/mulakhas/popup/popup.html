@@ -1,29 +1,45 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-ext="mulakhas">
 <head>
   <meta charset="UTF-8">
-  <style>
-    body { font-family: 'Segoe UI', Tahoma, 'Noto Kufi Arabic', sans-serif; width: 300px; margin: 0; background: #f9fafb; color: #1f2937; }
-    .head { background: #dc2626; color: #fff; padding: 14px 16px; }
-    .head h1 { font-size: 16px; margin: 0; }
-    .head p { font-size: 12px; margin: 4px 0 0; opacity: .9; }
-    .body { padding: 14px 16px; font-size: 13px; line-height: 1.9; }
-    button { width: 100%; padding: 9px; background: #dc2626; color: #fff; border: 0; border-radius: 8px; font-family: inherit; font-size: 13px; cursor: pointer; }
-    button:hover { background: #b91c1c; }
-    #status { padding: 10px 16px; font-size: 12.5px; border-top: 1px solid #e5e7eb; }
-    #status.ok { color: #15803d; } #status.warn { color: #b45309; }
-  </style>
+  <title>ملخص</title>
+  <link rel="stylesheet" href="../vendor/tokens.css">
+  <link rel="stylesheet" href="../vendor/ui.css">
 </head>
-<body>
-  <div class="head">
-    <h1>✦ ملخص</h1>
-    <p>ملخص عربي لأي فيديو يوتيوب مع روابط زمنية</p>
-  </div>
-  <div class="body">
-    افتح أي فيديو يوتيوب واضغط زر «✦ لخّص الفيديو» أسفل يمين الشاشة. الترجمة الكاملة متاحة مجاناً بدون مفتاح.
-    <button id="opt">⚙ إعدادات مفتاح الذكاء الاصطناعي</button>
-  </div>
-  <div id="status">...</div>
+<body class="popup">
+  <header class="hero">
+    <div class="hero__top">
+      <span class="hero__mark" data-icon="video" data-size="21"></span>
+      <span class="hero__kicker">أدوات عربية</span>
+    </div>
+    <h1>ملخص</h1>
+    <p>ملخص عربي لأي فيديو يوتيوب، مع روابط زمنية تنقلك للحظة الشرح.</p>
+  </header>
+
+  <main class="shell">
+    <div class="card">
+      <div class="card__title"><span data-icon="play" data-size="15"></span> كيف يعمل</div>
+      <p>افتح أي فيديو على يوتيوب، واضغط زر <strong>«لخّص الفيديو»</strong> الذي يظهر أسفل يسار الشاشة.</p>
+    </div>
+
+    <div class="note note--info">
+      <span data-icon="info" data-size="15"></span>
+      <span>الترجمة الكاملة مع البحث والروابط الزمنية تعمل مجاناً بدون أي مفتاح.</span>
+    </div>
+
+    <button class="row-link" id="opt" type="button">
+      <span data-icon="key" data-size="16"></span>
+      <span>إعدادات المفتاح</span>
+      <span class="chev" data-icon="chevron" data-size="14"></span>
+    </button>
+  </main>
+
+  <footer class="bar">
+    <span class="dot" id="dot"></span>
+    <span class="txt" id="status">…</span>
+  </footer>
+
+  <script src="../vendor/icons.js"></script>
   <script src="../vendor/ai.js"></script>
   <script src="popup.js"></script>
 </body>

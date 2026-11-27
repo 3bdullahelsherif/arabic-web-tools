@@ -1,15 +1,27 @@
+/* Page-level styles: the floating "check" button next to a text box. */
 #sahih-btn {
   position: absolute;
   z-index: 2147483646;
-  background: #16a34a;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #059669;
   color: #fff;
   border: 0;
-  border-radius: 8px;
-  padding: 4px 10px;
-  font-family: 'Segoe UI', Tahoma, 'Noto Kufi Arabic', sans-serif;
-  font-size: 12px;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-family: 'Plex Arabic', -apple-system, 'Segoe UI', Tahoma, system-ui, sans-serif;
+  font-size: 11.5px;
   font-weight: 700;
+  line-height: 1.2;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 4px 14px -4px rgba(13, 21, 38, 0.45);
+  transition: transform 120ms ease-out, background-color 120ms ease-out;
 }
-#sahih-btn:hover { background: #15803d; }
+#sahih-btn svg { width: 13px; height: 13px; }
+#sahih-btn:hover { background: #047857; transform: translateY(-1px); }
+#sahih-btn:active { transform: scale(0.97); }
+@media (prefers-color-scheme: dark) {
+  #sahih-btn { background: #6ee7b7; color: #04231a; }
+  #sahih-btn:hover { background: #a7f3d0; }
+}

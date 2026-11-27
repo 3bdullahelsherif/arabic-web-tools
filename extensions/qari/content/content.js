@@ -17,6 +17,8 @@
     });
   }
 
+  AT.injectFont();
+
   async function init() {
     var s = await settings();
     if (s.toolbar) showBar();
@@ -27,18 +29,19 @@
     bar = document.createElement('div');
     bar.id = 'qari-bar';
     bar.innerHTML = '';
-    addBtn('▶ اقرأ', toggleRead);
-    addBtn('⏹', stopRead);
-    addBtn('A+', function () { bumpFont(1); });
-    addBtn('A-', function () { bumpFont(-1); });
-    addBtn('Aa', toggleDyslexia);
-    addBtn('✦ بسّطها', simplifyPage);
+    addBtn(AT.icons.get('play', 15) + '<span>اقرأ</span>', toggleRead);
+    addBtn(AT.icons.get('stop', 15), stopRead, 'إيقاف القراءة');
+    addBtn('A+', function () { bumpFont(1); }, 'تكبير الخط');
+    addBtn('A-', function () { bumpFont(-1); }, 'تصغير الخط');
+    addBtn(AT.icons.get('textsize', 15), toggleDyslexia, 'تسهيل القراءة');
+    addBtn(AT.icons.get('spark', 15) + '<span>بسّطها</span>', simplifyPage);
     document.documentElement.appendChild(bar);
   }
 
-  function addBtn(label, fn) {
+  function addBtn(html, fn, title) {
     var b = document.createElement('button');
-    b.textContent = label;
+    b.innerHTML = html;
+    if (title) b.title = title;
     b.addEventListener('click', fn);
     bar.appendChild(b);
   }
@@ -82,15 +85,17 @@
     var data = extracted();
     host = document.createElement('div');
     shadow = host.attachShadow({ mode: 'open' });
-    var st = el('style'); st.textContent = AT.panelCSS;
+    var st = el('style'); st.textContent = AT.fontCSS() + AT.panelCSS;
     shadow.appendChild(st);
     var panel = el('div', 'at-panel');
+    panel.dataset.ext = 'qari';
     var header = el('div', 'at-header');
-    header.style.background = '#1e40af';
-    var title = el('span', 'at-title'); title.textContent = '✦ النص المبسط';
-    var closeBtn = el('button'); closeBtn.textContent = '✕';
+    var mark = el('span', 'at-mark'); mark.innerHTML = AT.icons.get('textsize', 18);
+    var title = el('span', 'at-title'); title.textContent = 'النص المبسط';
+    var closeBtn = el('button', 'at-ibtn'); closeBtn.innerHTML = AT.icons.get('close', 16);
+    closeBtn.title = 'إغلاق';
     closeBtn.addEventListener('click', closePanel);
-    header.appendChild(title); header.appendChild(closeBtn);
+    header.appendChild(mark); header.appendChild(title); header.appendChild(closeBtn);
     var body = el('div', 'at-body');
     body.style.fontSize = '17px';
     panel.appendChild(header); panel.appendChild(body);
@@ -105,14 +110,22 @@
         if (res && res.ok) {
           var box = el('div', 'at-result');
           res.text.split('\n').filter(Boolean).forEach(function (line) {
-            var p = el('p'); p.textContent = line; p.style.marginBottom = '10px';
+            var p = el('p'); p.textContent = line;
             box.appendChild(p);
           });
           body.appendChild(box);
         } else if (res && res.code === 'NO_API_KEY') {
-          var n = el('div', 'at-note warn');
-          n.textContent = 'التبسيط يحتاج مفتاحاً مجانياً من صفحة الإعدادات.';
-          body.appendChild(n);
+          var box = el('div', 'at-empty');
+          var ic = el('div', 'ic'); ic.innerHTML = AT.icons.get('key', 20);
+          var h = el('h3'); h.textContent = 'التبسيط يحتاج مفتاحاً';
+          var t = el('p'); t.textContent = 'أضف مفتاحاً مجانياً من الإعدادات مرة واحدة، ثم يعمل التبسيط في أي صفحة.';
+          box.appendChild(ic); box.appendChild(h); box.appendChild(t);
+          var open = el('button', 'at-btn');
+          open.innerHTML = AT.icons.get('settings', 14) + '<span>فتح الإعدادات</span>';
+          open.style.marginBlockStart = '14px';
+          open.addEventListener('click', function () { chrome.runtime.sendMessage({ type: 'AT_OPEN_OPTIONS' }); });
+          box.appendChild(open);
+          body.appendChild(box);
         } else {
           var n2 = el('div', 'at-note warn');
           n2.textContent = 'خطأ: ' + ((res && res.error) || 'غير معروف');

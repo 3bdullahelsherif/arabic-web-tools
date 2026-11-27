@@ -1,39 +1,72 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-ext="sahih">
 <head>
   <meta charset="UTF-8">
   <title>إعدادات صحيح</title>
+  <link rel="stylesheet" href="../vendor/tokens.css">
+  <link rel="stylesheet" href="../vendor/ui.css">
   <link rel="stylesheet" href="../vendor/ai-options.css">
 </head>
 <body>
-  <div class="at-opt">
-    <h1>✦ إعدادات صحيح</h1>
-    <p class="sub">مفتاح الذكاء الاصطناعي يُحفظ على جهازك فقط (chrome.storage.local). التدقيق القواعدي يعمل دائماً على جهازك بدون مفتاح. عند الضغط على «تدقيق أعمق» يُرسل نص الحقل إلى المزود الذي اخترته لمعالجته.</p>
-
-    <label for="provider">المزود</label>
-    <select id="provider"></select>
-
-    <label for="apiKey">مفتاح API</label>
-    <input type="password" id="apiKey" placeholder="الصق مفتاحك هنا">
-    <div class="hint">احصل على مفتاح مجاني من <a id="keyLink" href="#" target="_blank" rel="noopener">موقع المزود</a></div>
-
-    <label for="model">النموذج (اختياري)</label>
-    <input type="text" id="model" placeholder="">
-
-    <div id="baseUrlRow">
-      <label for="baseUrl">رابط API (اختياري، متقدم)</label>
-      <input type="text" id="baseUrl" placeholder="">
+  <div class="opt">
+    <div class="opt__head">
+      <span class="opt__mark" data-icon="checkCircle" data-size="22"></span>
+      <div>
+        <h1>إعدادات صحيح</h1>
+        <p class="opt__sub">مفتاح الذكاء الاصطناعي الخاص بك (اختياري)</p>
+      </div>
     </div>
 
-    <div class="free-note">التدقيق القاعدي (همزات وتاء مربوطة وأخطاء شائعة) يعمل دائماً بدون مفتاح. المفتاح المجاني يفتح: التدقيق الأعمق بالذكاء الاصطناعي.</div>
+    <p class="opt__lede">
+      التدقيق القاعدي (الهمزات، ة/ه، ى/ي) يعمل على جهازك بدون إنترنت وبدون مفتاح. المفتاح يفتح التدقيق العميق للجملة كاملة.
+      عند الضغط على زر التدقيق العميق يُرسل <strong>نص مربع الكتابة</strong> إلى المزود الذي اخترته لمعالجته.
+    </p>
 
-    <div class="row">
-      <button id="saveBtn">حفظ</button>
-      <button id="testBtn" class="secondary">اختبار الاتصال</button>
-      <button id="clearBtn" class="secondary">مسح المفتاح</button>
-      <span id="status"></span>
-    </div>
+    <section class="opt__card">
+      <h2><span data-icon="spark" data-size="17"></span> المفتاح</h2>
+
+      <div class="field">
+        <label class="field__label" for="provider">المزود</label>
+        <select class="select" id="provider"></select>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="apiKey">مفتاح API</label>
+        <input class="input input--ltr" type="password" id="apiKey" placeholder="الصق مفتاحك هنا" autocomplete="off" spellcheck="false">
+        <div class="hint">
+          مفتاح مجاني من <a id="keyLink" href="#" target="_blank" rel="noopener">موقع المزود</a> ·
+          يُحفظ على جهازك فقط ولا يُرسل لأي جهة غير المزود.
+        </div>
+      </div>
+
+      <div class="opt__grid">
+        <div class="field">
+          <label class="field__label" for="model">النموذج (اختياري)</label>
+          <input class="input input--ltr" type="text" id="model" placeholder="" spellcheck="false">
+        </div>
+        <div class="field" id="baseUrlRow">
+          <label class="field__label" for="baseUrl">رابط API (متقدم)</label>
+          <input class="input input--ltr" type="text" id="baseUrl" placeholder="" spellcheck="false">
+        </div>
+      </div>
+
+      <div class="note note--info" style="margin-block-start: var(--s4)">
+        <span data-icon="info" data-size="15"></span>
+        <span>بدون مفتاح: التدقيق القاعدي يعمل على جهازك بلا إنترنت. لا يُرسل أي نص لأي جهة.</span>
+      </div>
+
+      <div class="opt__actions">
+        <button class="btn" id="saveBtn" type="button">حفظ</button>
+        <button class="btn btn--ghost" id="testBtn" type="button">اختبار الاتصال</button>
+        <button class="btn btn--ghost" id="clearBtn" type="button">مسح المفتاح</button>
+        <span class="opt__status" id="status" role="status"></span>
+      </div>
+    </section>
+
+    <p class="opt__foot">صحيح · مجاني ومفتوح المصدر · بلا حساب وبلا تتبع</p>
   </div>
+
+  <script src="../vendor/icons.js"></script>
   <script src="../vendor/ai.js"></script>
   <script src="../vendor/ai-options.js"></script>
 </body>

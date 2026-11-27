@@ -3,6 +3,8 @@
   'use strict';
   var activeEl = null, btn = null, host = null, shadow = null;
 
+  AT.injectFont();
+
   function el(tag, cls) {
     var d = document.createElement(tag);
     if (cls) d.className = cls;
@@ -48,7 +50,7 @@
     var r = target.getBoundingClientRect();
     btn = document.createElement('button');
     btn.id = 'sahih-btn';
-    btn.textContent = '✓ صحيح';
+    btn.innerHTML = AT.icons.get('check', 13) + '<span>صحيح</span>';
     btn.style.top = (window.scrollY + r.top - 32) + 'px';
     btn.style.left = (window.scrollX + r.left + 4) + 'px';
     btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
@@ -66,6 +68,15 @@
     return n + ' خطأ مؤكداً';
   }
 
+  function emptyState(container, icon, title, text) {
+    var box = el('div', 'at-empty');
+    var ic = el('div', 'ic'); ic.innerHTML = AT.icons.get(icon, 20);
+    var h = el('h3'); h.textContent = title;
+    var p = el('p'); p.textContent = text;
+    box.appendChild(ic); box.appendChild(h); box.appendChild(p);
+    container.appendChild(box);
+  }
+
   function openPanel() {
     if (!activeEl) return;
     if (host) { closePanel(); return; }
@@ -76,50 +87,52 @@
     host = document.createElement('div');
     host.id = 'sahih-host';
     shadow = host.attachShadow({ mode: 'open' });
-    var st = el('style'); st.textContent = AT.panelCSS;
+    var st = el('style'); st.textContent = AT.fontCSS() + AT.panelCSS;
     shadow.appendChild(st);
     var panel = el('div', 'at-panel');
-    panel.style.width = '340px';
+    panel.style.width = '360px';
+    panel.dataset.ext = 'sahih';
     var header = el('div', 'at-header');
-    header.style.background = '#16a34a';
-    var title = el('span', 'at-title'); title.textContent = '✓ صحيح';
-    var closeBtn = el('button'); closeBtn.textContent = '✕';
+    var mark = el('span', 'at-mark'); mark.innerHTML = AT.icons.get('checkCircle', 18);
+    var title = el('span', 'at-title'); title.textContent = 'صحيح';
+    var closeBtn = el('button', 'at-ibtn'); closeBtn.innerHTML = AT.icons.get('close', 16);
+    closeBtn.title = 'إغلاق';
     closeBtn.addEventListener('click', closePanel);
-    header.appendChild(title); header.appendChild(closeBtn);
+    header.appendChild(mark); header.appendChild(title); header.appendChild(closeBtn);
     var body = el('div', 'at-body');
     panel.appendChild(header); panel.appendChild(body);
     shadow.appendChild(panel);
     document.documentElement.appendChild(host);
 
     if (!text.trim()) {
-      note(body, 'الحقل فارغ - اكتب شيئاً أولاً.', true);
+      emptyState(body, 'list', 'الحقل فارغ', 'اكتب نصاً أولاً ثم اضغط «صحيح» مرة أخرى.');
       return;
     }
     if (!issues.length) {
-      note(body, '✓ لم أجد أخطاء شائعة. النص سليم حسب قواعد صحيح.');
+      emptyState(body, 'checkCircle', 'لا أخطاء شائعة', 'النص سليم حسب قواعد صحيح: الهمزات و ة/ه و ى/ي.');
     } else {
-      note(body, 'وجدت ' + issues.length + ' ملاحظة:');
+      var count = el('div', 'at-count');
+      count.textContent = 'وجدت ' + issues.length + ' ملاحظة:';
       issues.forEach(function (iss) {
         var card = el('div', 'at-card');
         card.style.cursor = 'default';
         var row = el('div');
         row.innerHTML = '';
-        var w = el('s'); w.textContent = iss.wrong; w.style.color = '#b91c1c';
-        var arrow = el('span'); arrow.textContent = ' ← ';
-        var f = el('strong'); f.textContent = iss.fix; f.style.color = '#15803d';
+        var w = el('s', 'at-wrong'); w.textContent = iss.wrong;
+        var arrow = el('span'); arrow.textContent = '←';
+        arrow.style.cssText = 'margin:0 6px;color:var(--ink-3)';
+        var f = el('strong', 'at-fix'); f.textContent = iss.fix;
         row.appendChild(w); row.appendChild(arrow); row.appendChild(f);
         card.appendChild(row);
-        var lab = el('div'); lab.textContent = iss.label;
-        lab.style.cssText = 'font-size:11.5px;color:#6b7280;margin-top:4px';
+        var lab = el('div', 'at-label'); lab.textContent = iss.label;
         card.appendChild(lab);
         if (!iss.safe) {
-          var sug = el('div'); sug.textContent = 'اقتراح - راجعه بنفسك قبل التطبيق';
-          sug.style.cssText = 'font-size:11px;color:#b45309;margin-top:2px';
+          var sug = el('div', 'at-sug'); sug.textContent = 'اقتراح - راجعه بنفسك قبل التطبيق';
           card.appendChild(sug);
         }
-        var apply = el('button', 'at-btn secondary');
+        var apply = el('button', 'at-btn secondary sm');
         apply.textContent = 'طبّق هذا التصحيح';
-        apply.style.cssText = 'margin-top:8px;font-size:12px;padding:5px 10px';
+        apply.style.marginBlockStart = '8px';
         apply.addEventListener('click', function () {
           var current = getText(activeEl);
           var idx = current.indexOf(iss.wrong);
@@ -135,8 +148,8 @@
       var safeCount = issues.filter(function (i) { return i.safe; }).length;
       if (safeCount) {
         var all = el('button', 'at-btn');
-        all.textContent = '✓ صحح ' + fixCountLabel(safeCount) + ' دفعة واحدة';
-        all.style.marginTop = '4px';
+        all.innerHTML = AT.icons.get('check', 15) + '<span>صحح ' + fixCountLabel(safeCount) + ' دفعة واحدة</span>';
+        all.style.marginBlockStart = '4px';
         all.addEventListener('click', function () {
           setText(activeEl, SahihRules.applySafeFixes(getText(activeEl)));
           closePanel();
@@ -146,8 +159,8 @@
     }
 
     var aiBtn = el('button', 'at-btn secondary');
-    aiBtn.textContent = '✦ تدقيق أعمق بالذكاء الاصطناعي';
-    aiBtn.style.marginTop = '12px';
+    aiBtn.innerHTML = AT.icons.get('spark', 15) + '<span>تدقيق أعمق بالذكاء الاصطناعي</span>';
+    aiBtn.style.marginBlockStart = '12px';
     aiBtn.addEventListener('click', function () {
       aiBtn.disabled = true;
       var sp = el('div', 'at-spinner'); body.appendChild(sp);
@@ -170,8 +183,7 @@
               box.textContent = corrected.corrected;
               body.appendChild(box);
               (corrected.notes || []).forEach(function (x) {
-                var p = el('div'); p.textContent = '• ' + x;
-                p.style.cssText = 'font-size:12.5px;color:#6b7280;margin-top:6px;line-height:1.7';
+                var p = el('div', 'at-sub'); p.textContent = '• ' + x;
                 body.appendChild(p);
               });
               var applyAi = el('button', 'at-btn');

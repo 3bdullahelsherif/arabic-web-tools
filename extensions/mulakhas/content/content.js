@@ -6,6 +6,8 @@
 
   function isWatch() { return location.pathname === '/watch'; }
 
+  AT.injectFont();
+
   function el(tag, cls) {
     var d = document.createElement(tag);
     if (cls) d.className = cls;
@@ -16,7 +18,7 @@
     if (!isWatch() || btn) return;
     btn = document.createElement('button');
     btn.id = 'mulakhas-btn';
-    btn.textContent = '✦ لخّص الفيديو';
+    btn.innerHTML = AT.icons.get('video', 16) + '<span>لخّص الفيديو</span>';
     btn.addEventListener('click', function () { openPanel(); });
     document.documentElement.appendChild(btn);
   }
@@ -106,18 +108,22 @@
     host = document.createElement('div');
     host.id = 'mulakhas-host';
     shadow = host.attachShadow({ mode: 'open' });
-    var style = el('style'); style.textContent = AT.panelCSS;
+    var style = el('style'); style.textContent = AT.fontCSS() + AT.panelCSS;
     shadow.appendChild(style);
 
     var panel = el('div', 'at-panel');
+    panel.dataset.ext = 'mulakhas';
     var header = el('div', 'at-header');
-    header.style.background = '#dc2626';
-    var title = el('span', 'at-title'); title.textContent = '✦ ملخص الفيديو';
-    var optBtn = el('button'); optBtn.textContent = '⚙';
+    var mark = el('span', 'at-mark'); mark.innerHTML = AT.icons.get('video', 18);
+    var title = el('span', 'at-title'); title.textContent = 'ملخص الفيديو';
+    var optBtn = el('button', 'at-ibtn'); optBtn.innerHTML = AT.icons.get('settings', 16);
+    optBtn.title = 'الإعدادات';
     optBtn.addEventListener('click', function () { chrome.runtime.sendMessage({ type: 'AT_OPEN_OPTIONS' }); });
-    var closeBtn = el('button'); closeBtn.textContent = '✕';
+    var closeBtn = el('button', 'at-ibtn'); closeBtn.innerHTML = AT.icons.get('close', 16);
+    closeBtn.title = 'إغلاق';
     closeBtn.addEventListener('click', closePanel);
-    header.appendChild(title); header.appendChild(optBtn); header.appendChild(closeBtn);
+    header.appendChild(mark); header.appendChild(title);
+    header.appendChild(optBtn); header.appendChild(closeBtn);
 
     var tabs = el('div', 'at-tabs');
     var body = el('div', 'at-body');
@@ -150,9 +156,9 @@
 
   function timestampLink(sec) {
     var a = el('a');
-    a.textContent = '▶ ' + AT.arabic.secondsToTime(sec);
+    a.textContent = AT.arabic.secondsToTime(sec);
     a.href = '#';
-    a.style.cssText = 'color:#dc2626;font-weight:700;text-decoration:none;margin-left:8px;direction:ltr;display:inline-block';
+    a.className = 'at-ts';
     a.addEventListener('click', function (e) { e.preventDefault(); seek(sec); });
     return a;
   }
@@ -167,7 +173,17 @@
       else renderChapters(body, segs);
     } catch (e) {
       sp.remove();
-      note(body, e.message, true);
+      var box = el('div', 'at-empty');
+      var ic = el('div', 'ic'); ic.innerHTML = AT.icons.get('video', 20);
+      var h = el('h3'); h.textContent = 'تعذّر قراءة ترجمة هذا الفيديو';
+      var t = el('p'); t.textContent = e.message;
+      box.appendChild(ic); box.appendChild(h); box.appendChild(t);
+      var again = el('button', 'at-btn secondary');
+      again.innerHTML = AT.icons.get('refresh', 14) + '<span>إعادة المحاولة</span>';
+      again.style.marginBlockStart = '14px';
+      again.addEventListener('click', function () { renderTab(name, body); });
+      box.appendChild(again);
+      body.appendChild(box);
     }
   }
 
@@ -175,7 +191,7 @@
     note(body, 'الترجمة الكاملة مجاناً بدون مفتاح. اضغط أي وقت للانتقال إليه.');
     var search = el('input');
     search.placeholder = 'ابحث في الترجمة...';
-    search.style.cssText = 'width:100%;padding:8px 12px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:10px;font-family:inherit;box-sizing:border-box';
+    search.className = 'at-input';
     body.appendChild(search);
     var list = el('div');
     body.appendChild(list);
@@ -184,7 +200,7 @@
       MT.transcript.groupSegments(segs, 30).forEach(function (g) {
         if (filter && g.text.indexOf(filter) === -1) return;
         var row = el('div');
-        row.style.cssText = 'margin-bottom:10px;line-height:1.9';
+        row.className = 'at-row';
         row.appendChild(timestampLink(g.seconds));
         var t = el('span'); t.textContent = g.text;
         row.appendChild(t);
@@ -198,7 +214,7 @@
   function renderChapters(body, segs) {
     note(body, 'الفيديو فيه ' + segs.length + ' مقطع ترجمة. التلخيص بالذكاء الاصطناعي يحتاج مفتاحك المجاني.');
     var btn = el('button', 'at-btn');
-    btn.textContent = '✦ لخّص بالذكاء الاصطناعي';
+    btn.innerHTML = AT.icons.get('spark', 15) + '<span>لخّص بالذكاء الاصطناعي</span>';
     body.appendChild(btn);
     btn.addEventListener('click', async function () {
       btn.disabled = true;
@@ -225,7 +241,7 @@
           head.appendChild(t);
           card.appendChild(head);
           var ul = el('ul');
-          ul.style.cssText = 'padding-right:18px;margin-top:6px;line-height:1.9';
+          ul.className = 'at-list';
           (s.points || []).forEach(function (p) {
             var li = el('li'); li.textContent = p; ul.appendChild(li);
           });
@@ -238,7 +254,8 @@
         if (e.code === 'NO_API_KEY') {
           var n = note(body, 'أضف مفتاحاً مجانياً من الإعدادات أولاً.', true);
           var b2 = el('button', 'at-btn secondary');
-          b2.textContent = 'فتح الإعدادات'; b2.style.marginTop = '8px';
+          b2.innerHTML = AT.icons.get('settings', 15) + '<span>فتح الإعدادات</span>';
+          b2.style.marginBlockStart = '8px';
           b2.addEventListener('click', function () { chrome.runtime.sendMessage({ type: 'AT_OPEN_OPTIONS' }); });
           n.appendChild(document.createElement('br'));
           n.appendChild(b2);

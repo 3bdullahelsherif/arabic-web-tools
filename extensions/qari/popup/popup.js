@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  AT.icons.hydrate(document);
   var KEY = 'qari_settings';
 
   function load() {
@@ -29,7 +30,7 @@
     load().then(function (s) {
       sel.value = s.voice;
       document.getElementById('rate').value = s.rate;
-      document.getElementById('rateVal').textContent = s.rate.toFixed(1);
+      document.getElementById('rateVal').textContent = Number(s.rate).toFixed(1);
     });
   });
 

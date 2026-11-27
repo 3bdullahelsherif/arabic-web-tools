@@ -1,31 +1,56 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-ext="sakina">
 <head>
   <meta charset="UTF-8">
+  <title>سكينة</title>
+  <link rel="stylesheet" href="../vendor/tokens.css">
+  <link rel="stylesheet" href="../vendor/ui.css">
   <style>
-    body { font-family: 'Segoe UI', Tahoma, 'Noto Kufi Arabic', sans-serif; width: 300px; margin: 0; background: #f9fafb; color: #1f2937; }
-    .head { background: #4c1d95; color: #fff; padding: 14px 16px; }
-    .head h1 { font-size: 16px; margin: 0; }
-    .head p { font-size: 12px; margin: 4px 0 0; opacity: .9; }
-    .body { padding: 14px 16px; font-size: 13px; line-height: 1.9; }
-    #state { border-radius: 10px; padding: 12px; text-align: center; font-weight: 700; margin-bottom: 10px; }
-    #state.free { background: #dcfce7; color: #15803d; }
-    #state.blocked { background: #fee2e2; color: #b91c1c; }
-    button { width: 100%; padding: 9px; background: #7c3aed; color: #fff; border: 0; border-radius: 8px; font-family: inherit; font-size: 13px; cursor: pointer; margin-top: 6px; }
-    button.secondary { background: #e5e7eb; color: #374151; }
+    #state {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px; border-radius: var(--r-md);
+      font-size: var(--fs-sm); font-weight: 700; line-height: 1.6;
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2);
+    }
+    #state svg { width: 17px; height: 17px; flex: 0 0 17px; }
+    #state.free { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 30%, transparent); color: var(--ok); }
+    #state.blocked { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 30%, transparent); color: var(--danger); }
+    #next { text-align: center; font-size: var(--fs-sm); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+    #next b { color: var(--ink-2); }
   </style>
 </head>
-<body>
-  <div class="head">
-    <h1><svg width="20" height="20" viewBox="0 0 64 64" style="vertical-align:-3px" aria-hidden="true"><defs><mask id="hc"><rect width="64" height="64" fill="white"/><circle cx="43" cy="22" r="19" fill="black"/></mask></defs><circle cx="29" cy="35" r="22" fill="#7c3aed" mask="url(#hc)"/></svg> سكينة</h1>
-    <p>حجب المواقع وقت الصلاة والمذاكرة</p>
-  </div>
-  <div class="body">
-    <div id="state">...</div>
-    <div id="next" style="text-align:center;color:#6b7280;font-size:12.5px"></div>
-    <button id="focus30">▶ ابدأ جلسة مذاكرة ٣٠ دقيقة الآن</button>
-    <button id="opt" class="secondary">⚙ الإعدادات</button>
-  </div>
+<body class="popup">
+  <header class="hero">
+    <div class="hero__top">
+      <span class="hero__mark" data-icon="moon" data-size="21"></span>
+      <span class="hero__kicker">أدوات عربية</span>
+    </div>
+    <h1>سكينة</h1>
+    <p>حجب المواقع المشتتة وقت الصلاة وجلسات المذاكرة.</p>
+  </header>
+
+  <main class="shell">
+    <div id="state">…</div>
+    <div id="next"></div>
+
+    <button class="btn btn--block" id="focus30" type="button">
+      <span data-icon="focus" data-size="16"></span>
+      ابدأ جلسة مذاكرة ٣٠ دقيقة
+    </button>
+
+    <button class="row-link" id="opt" type="button">
+      <span data-icon="settings" data-size="16"></span>
+      <span>الإعدادات</span>
+      <span class="chev" data-icon="chevron" data-size="14"></span>
+    </button>
+  </main>
+
+  <footer class="bar">
+    <span class="dot dot--ok"></span>
+    <span class="txt">لا يوجد زر تخطي. هذا جزء من الفكرة.</span>
+  </footer>
+
+  <script src="../vendor/icons.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

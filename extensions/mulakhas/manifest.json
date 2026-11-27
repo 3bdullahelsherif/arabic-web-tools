@@ -39,6 +39,7 @@
       ],
       "js": [
         "vendor/arabic.js",
+        "vendor/icons.js",
         "vendor/prompts.js",
         "vendor/panel-styles.js",
         "content/transcript.js",
@@ -48,6 +49,16 @@
         "content/content.css"
       ],
       "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "vendor/fonts/*.woff2"
+      ],
+      "matches": [
+        "*://www.youtube.com/*"
+      ]
     }
   ]
 }

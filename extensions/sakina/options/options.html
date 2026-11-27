@@ -1,65 +1,157 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-ext="sakina">
 <head>
   <meta charset="UTF-8">
   <title>إعدادات سكينة</title>
-  <link rel="stylesheet" href="../vendor/ai-options.css">
+  <link rel="stylesheet" href="../vendor/tokens.css">
+  <link rel="stylesheet" href="../vendor/ui.css">
   <style>
-    .grid { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-    .grid label { display: inline-flex; gap: 6px; align-items: center; font-weight: 400 !important; margin: 0 !important; }
-    #sessions .srow { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
-    #sessions input[type=time] { padding: 6px; border: 1px solid #d1d5db; border-radius: 8px; }
-    .days label { font-size: 12px; }
-    .days { display: flex; gap: 6px; }
+    .switchline {
+      display: flex; align-items: center; justify-content: space-between; gap: var(--s4);
+      padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r-md);
+      background: var(--surface-2);
+    }
+    .switchline strong { display: block; font-size: var(--fs-sm); }
+    .switchline small { color: var(--ink-3); font-size: var(--fs-xs); }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip-check {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 13px; border-radius: var(--r-pill);
+      border: 1px solid var(--line-2); background: var(--surface);
+      font-size: var(--fs-base); color: var(--ink-2); cursor: pointer;
+      transition: border-color var(--t-fast), background-color var(--t-fast), color var(--t-fast);
+    }
+    .chip-check:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+    .chip-check:has(input:checked) {
+      background: var(--accent-soft); color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 45%, transparent); font-weight: 700;
+    }
+    .chip-check input { accent-color: var(--accent); width: 14px; height: 14px; }
+    #sessions .srow {
+      display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: center;
+      padding: var(--s3); border: 1px solid var(--line); border-radius: var(--r-md);
+      background: var(--surface-2); margin-block-end: var(--s2);
+    }
+    #sessions .days { display: flex; flex-wrap: wrap; gap: 4px; }
+    #sessions .days label {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: var(--fs-xs); color: var(--ink-2); cursor: pointer;
+      padding: 3px 7px; border-radius: var(--r-pill); background: var(--surface);
+      border: 1px solid var(--line);
+    }
+    #sessions input[type='time'] {
+      font-family: inherit; font-size: var(--fs-sm); color: var(--ink);
+      background: var(--surface); border: 1px solid var(--line-2);
+      border-radius: var(--r-sm); padding: 5px 8px; direction: ltr;
+    }
+    #sessions .btn { padding: 6px 12px; font-size: var(--fs-xs); }
   </style>
 </head>
 <body>
-  <div class="at-opt">
-    <h1><svg width="20" height="20" viewBox="0 0 64 64" style="vertical-align:-3px" aria-hidden="true"><defs><mask id="hc"><rect width="64" height="64" fill="white"/><circle cx="43" cy="22" r="19" fill="black"/></mask></defs><circle cx="29" cy="35" r="22" fill="#7c3aed" mask="url(#hc)"/></svg> إعدادات سكينة</h1>
-    <p class="sub">يُحسب وقت الصلاة يومياً لمدينتك، وتُحجب المواقع المشتتة أثناء الصلاة وجلسات المذاكرة. بدون زر تخطي.</p>
-
-    <label><input type="checkbox" id="enabled" style="width:16px;height:16px"> تفعيل الحجب</label>
-
-    <h2>مواقيت الصلاة</h2>
-    <label for="city">المدينة</label>
-    <input type="text" id="city" placeholder="Cairo">
-    <label for="country">الدولة</label>
-    <input type="text" id="country" placeholder="Egypt">
-    <label for="method">طريقة الحساب</label>
-    <select id="method">
-      <option value="5">هيئة المساحة المصرية</option>
-      <option value="4">أم القرى</option>
-      <option value="3">رابطة العالم الإسلامي</option>
-      <option value="2">ISNA</option>
-      <option value="1">كراتشي</option>
-    </select>
-    <label for="blockMinutes">مدة الحجب بعد الأذان (دقيقة)</label>
-    <input type="text" id="blockMinutes" placeholder="25">
-    <div class="grid" style="margin-top:10px">
-      <label><input type="checkbox" id="p-fajr"> الفجر</label>
-      <label><input type="checkbox" id="p-dhuhr"> الظهر</label>
-      <label><input type="checkbox" id="p-asr"> العصر</label>
-      <label><input type="checkbox" id="p-maghrib"> المغرب</label>
-      <label><input type="checkbox" id="p-isha"> العشاء</label>
+  <div class="opt">
+    <div class="opt__head">
+      <span class="opt__mark" data-icon="moon" data-size="22"></span>
+      <div>
+        <h1>إعدادات سكينة</h1>
+        <p class="opt__sub">حجب المواقع وقت الصلاة وجلسات المذاكرة</p>
+      </div>
     </div>
 
-    <h2>المواقع المحجوبة (موقع في كل سطر)</h2>
-    <textarea id="sites" rows="6" style="direction:ltr;text-align:left"></textarea>
+    <p class="opt__lede">
+      تُحسب مواقيت الصلاة يومياً لمدينتك، وتُحجب المواقع المشتتة أثناء الصلاة وجلسات المذاكرة. بدون زر تخطي.
+    </p>
 
-    <h2>جلسات المذاكرة الأسبوعية</h2>
-    <div id="sessions"></div>
-    <button id="addSession" class="secondary" type="button">+ أضف جلسة</button>
+    <section class="opt__card">
+      <div class="switchline">
+        <div>
+          <strong>تفعيل الحجب</strong>
+          <small>عند الإيقاف لن تُحجب أي مواقع، وتبقى المواقيت محسوبة.</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="enabled">
+          <span class="switch__track"></span>
+        </label>
+      </div>
+    </section>
 
-    <div class="row">
-      <button id="saveBtn">حفظ</button>
-      <span id="status"></span>
+    <section class="opt__card">
+      <h2><span data-icon="clock" data-size="17"></span> مواقيت الصلاة</h2>
+      <div class="opt__grid">
+        <div class="field">
+          <label class="field__label" for="city">المدينة</label>
+          <input class="input input--ltr" type="text" id="city" placeholder="Cairo">
+        </div>
+        <div class="field">
+          <label class="field__label" for="country">الدولة</label>
+          <input class="input input--ltr" type="text" id="country" placeholder="Egypt">
+        </div>
+      </div>
+      <div class="opt__grid" style="margin-block-start: var(--s3)">
+        <div class="field">
+          <label class="field__label" for="method">طريقة الحساب</label>
+          <select class="select" id="method">
+            <option value="5">هيئة المساحة المصرية</option>
+            <option value="4">أم القرى</option>
+            <option value="3">رابطة العالم الإسلامي</option>
+            <option value="2">ISNA</option>
+            <option value="1">كراتشي</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="blockMinutes">مدة الحجب بعد الأذان (دقيقة)</label>
+          <input class="input input--ltr" type="text" id="blockMinutes" placeholder="25">
+        </div>
+      </div>
+
+      <div class="field" style="margin-block-start: var(--s4)">
+        <span class="field__label">الصلوات المحجوبة</span>
+        <div class="chips">
+          <label class="chip-check"><input type="checkbox" id="p-fajr"> الفجر</label>
+          <label class="chip-check"><input type="checkbox" id="p-dhuhr"> الظهر</label>
+          <label class="chip-check"><input type="checkbox" id="p-asr"> العصر</label>
+          <label class="chip-check"><input type="checkbox" id="p-maghrib"> المغرب</label>
+          <label class="chip-check"><input type="checkbox" id="p-isha"> العشاء</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="opt__card">
+      <h2><span data-icon="list" data-size="17"></span> المواقع المحجوبة</h2>
+      <div class="field">
+        <label class="field__label" for="sites">موقع في كل سطر</label>
+        <textarea class="textarea input--ltr" id="sites" rows="6" spellcheck="false"></textarea>
+      </div>
+    </section>
+
+    <section class="opt__card">
+      <h2><span data-icon="focus" data-size="17"></span> جلسات المذاكرة الأسبوعية</h2>
+      <div id="sessionsEmpty" class="empty">
+        <div class="ic" data-icon="focus" data-size="20"></div>
+        <h3>لا توجد جلسات بعد</h3>
+        <p>أضف جلسة مذاكرة أسبوعية ليُحجب المواقع تلقائياً في وقتها.</p>
+      </div>
+      <div id="sessions"></div>
+      <button class="btn btn--soft" id="addSession" type="button">
+        <span data-icon="plus" data-size="15"></span>
+        أضف جلسة
+      </button>
+    </section>
+
+    <div class="opt__actions" style="border: 0; padding: 0">
+      <button class="btn" id="saveBtn" type="button">حفظ الإعدادات</button>
+      <span class="opt__status" id="status" role="status"></span>
     </div>
-    <!-- عناصر مخفية يتوقعها القالب المشترك -->
-    <div style="display:none">
-      <select id="provider"></select><input id="apiKey"><input id="model"><input id="baseUrl">
-      <div id="baseUrlRow"></div><button id="testBtn"></button><button id="clearBtn"></button><a id="keyLink"></a>
-    </div>
+
+    <p class="opt__foot">سكينة · مجاني ومفتوح المصدر · المواقيت من Aladhan API</p>
   </div>
+
+  <!-- عناصر مخفية يتوقعها القالب المشترك -->
+  <div style="display: none">
+    <select id="provider"></select><input id="apiKey"><input id="model"><input id="baseUrl">
+    <div id="baseUrlRow"></div><button id="testBtn"></button><button id="clearBtn"></button><a id="keyLink"></a>
+  </div>
+
+  <script src="../vendor/icons.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

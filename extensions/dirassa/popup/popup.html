@@ -1,36 +1,41 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-ext="dirassa">
 <head>
   <meta charset="UTF-8">
-  <style>
-    body { font-family: 'Segoe UI', Tahoma, 'Noto Kufi Arabic', sans-serif; width: 300px;
-      margin: 0; background: #f9fafb; color: #1f2937; }
-    .head { background: #0d9488; color: #fff; padding: 14px 16px; }
-    .head h1 { font-size: 16px; margin: 0; }
-    .head p { font-size: 12px; margin: 4px 0 0; opacity: .9; }
-    .body { padding: 14px 16px; font-size: 13px; line-height: 1.9; }
-    .step { display: flex; gap: 8px; margin-bottom: 8px; }
-    .step .n { background: #0d9488; color: #fff; border-radius: 50%; width: 20px; height: 20px;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
-    #status { padding: 10px 16px; font-size: 12.5px; border-top: 1px solid #e5e7eb; }
-    #status.ok { color: #15803d; } #status.warn { color: #b45309; }
-    button { width: 100%; padding: 9px; background: #0d9488; color: #fff; border: 0;
-      border-radius: 8px; font-family: inherit; font-size: 13px; cursor: pointer; margin-top: 6px; }
-    button:hover { background: #0f766e; }
-  </style>
+  <title>دراسة</title>
+  <link rel="stylesheet" href="../vendor/tokens.css">
+  <link rel="stylesheet" href="../vendor/ui.css">
 </head>
-<body>
-  <div class="head">
-    <h1>✦ دراسة</h1>
-    <p>ملخص وبطاقات وأسئلة من أي نص تحدده</p>
-  </div>
-  <div class="body">
-    <div class="step"><span class="n">1</span><span>حدّد أي نص في أي صفحة</span></div>
-    <div class="step"><span class="n">2</span><span>اضغط زر «✦ ادرسها» الذي يظهر</span></div>
-    <div class="step"><span class="n">3</span><span>تنقل بين الملخص والبطاقات والأسئلة</span></div>
-    <button id="opt">⚙ إعدادات مفتاح الذكاء الاصطناعي</button>
-  </div>
-  <div id="status">...</div>
+<body class="popup">
+  <header class="hero">
+    <div class="hero__top">
+      <span class="hero__mark" data-icon="book" data-size="21"></span>
+      <span class="hero__kicker">أدوات عربية</span>
+    </div>
+    <h1>دراسة</h1>
+    <p>ملخص وبطاقات وأسئلة من أي نص تحدده في أي صفحة.</p>
+  </header>
+
+  <main class="shell">
+    <ol class="steps">
+      <li class="step"><span class="step__n">١</span><span>حدّد نصاً في الصفحة <span class="muted">(٣٠ حرفاً على الأقل)</span></span></li>
+      <li class="step"><span class="step__n">٢</span><span>اضغط زر <strong>«ادرسها»</strong> فوق التحديد</span></li>
+      <li class="step"><span class="step__n">٣</span><span>تنقّل بين الملخص والبطاقات والأسئلة</span></li>
+    </ol>
+
+    <button class="row-link" id="opt" type="button">
+      <span data-icon="key" data-size="16"></span>
+      <span>إعدادات المفتاح</span>
+      <span class="chev" data-icon="chevron" data-size="14"></span>
+    </button>
+  </main>
+
+  <footer class="bar">
+    <span class="dot" id="dot"></span>
+    <span class="txt" id="status">…</span>
+  </footer>
+
+  <script src="../vendor/icons.js"></script>
   <script src="../vendor/ai.js"></script>
   <script src="popup.js"></script>
 </body>

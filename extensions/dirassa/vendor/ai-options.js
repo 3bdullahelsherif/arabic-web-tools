@@ -8,9 +8,11 @@
   function $(id) { return document.getElementById(id); }
   var status = $('status');
 
+  if (AT.icons) AT.icons.hydrate(document);
+
   function say(msg, cls) {
     status.textContent = msg;
-    status.className = cls || '';
+    status.className = 'opt__status ' + (cls || '');
   }
 
   function fillProviders() {
@@ -30,7 +32,10 @@
     var p = AT.AI.PROVIDERS[key];
     $('keyLink').href = p.keyUrl;
     $('model').placeholder = p.defaultModel;
-    $('baseUrlRow').style.display = p.baseUrl || key === 'openai' ? '' : 'none';
+    var showUrl = !!(p.baseUrl || key === 'openai');
+    $('baseUrlRow').style.display = showUrl ? '' : 'none';
+    var grid = $('baseUrlRow').parentElement;
+    if (grid && grid.classList) grid.classList.toggle('opt__grid--single', !showUrl);
     if (p.baseUrl) $('baseUrl').placeholder = p.baseUrl;
   }
 
