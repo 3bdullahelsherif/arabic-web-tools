@@ -37,15 +37,51 @@
   });
   if (isWatch()) ensureButton();
 
+  function playerResponseFromPage() {
+    return new Promise(function (resolve) {
+      try {
+        chrome.runtime.sendMessage({ type: 'MULAKHAS_PLAYER_RESPONSE' }, function (res) {
+          if (chrome.runtime.lastError || !res || !res.ok || !res.captions) { resolve(null); return; }
+          try { resolve({ captions: JSON.parse(res.captions) }); }
+          catch (e) { resolve(null); }
+        });
+      } catch (e) { resolve(null); }
+    });
+  }
+
   async function loadTranscript() {
     if (segments) return segments;
-    var html = await (await fetch(location.href, { credentials: 'include' })).text();
-    var pr = MT.transcript.findPlayerResponse(html);
+    /* Prefer the page's own player data (works even when re-fetching the
+       watch HTML would hit YouTube's bot wall); fall back to fetch+parse. */
+    var pr = await playerResponseFromPage();
+    if (!pr) {
+      var html = await (await fetch(location.href, { credentials: 'include' })).text();
+      pr = MT.transcript.findPlayerResponse(html);
+    }
     var track = MT.transcript.pickTrack(pr);
-    if (!track) throw new Error('لا توجد ترجمة متاحة لهذا الفيديو');
-    var xml = await (await fetch(track.baseUrl, { credentials: 'include' })).text();
-    segments = MT.transcript.parseTimedText(xml);
-    if (!segments.length) throw new Error('تعذر قراءة الترجمة');
+    if (track) {
+      var xml = await (await fetch(track.baseUrl, { credentials: 'include' })).text();
+      segments = MT.transcript.parseTimedText(xml);
+    }
+    if (!segments || !segments.length) {
+      /* WEB timedtext is often po-token-gated (200 + empty body). The iOS
+         client player endpoint still serves the classic transcript XML. */
+      var vid = MT.transcript.videoIdFromUrl(location.href);
+      if (vid) {
+        try {
+          var req = MT.transcript.iosPlayerRequest(vid);
+          var pr2 = JSON.parse(await (await fetch(req.url, req.options)).text());
+          var track2 = MT.transcript.pickTrack(pr2);
+          if (track2) {
+            var xml2 = await (await fetch(track2.baseUrl, { credentials: 'omit' })).text();
+            var segs2 = MT.transcript.parseTimedText(xml2);
+            if (segs2.length) { segments = segs2; return segments; }
+          }
+        } catch (e) { /* fall through to the error below */ }
+      }
+    }
+    if (!track && (!segments || !segments.length)) throw new Error('لا توجد ترجمة متاحة لهذا الفيديو');
+    if (!segments || !segments.length) throw new Error('تعذر قراءة الترجمة');
     return segments;
   }
 
@@ -68,6 +104,7 @@
   function openPanel() {
     if (host) { closePanel(); return; }
     host = document.createElement('div');
+    host.id = 'mulakhas-host';
     shadow = host.attachShadow({ mode: 'open' });
     var style = el('style'); style.textContent = AT.panelCSS;
     shadow.appendChild(style);

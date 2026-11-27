@@ -108,13 +108,52 @@
     return lines.join('\n');
   }
 
+  /* Video id from a watch URL. */
+  function videoIdFromUrl(url) {
+    var m = /[?&]v=([\w-]{6,})/.exec(String(url || ''));
+    return m ? m[1] : null;
+  }
+
+  /*
+   * Fallback transcript source: the youtubei player endpoint with an iOS
+   * client. YouTube increasingly po-token-gates WEB timedtext baseUrls
+   * (HTTP 200 with an empty body); the iOS client's baseUrl still serves
+   * the classic <transcript> XML parseTimedText handles. No key or login
+   * needed; call with credentials omitted.
+   */
+  function iosPlayerRequest(videoId) {
+    return {
+      url: 'https://www.youtube.com/youtubei/v1/player?prettyPrint=false',
+      options: {
+        method: 'POST',
+        credentials: 'omit',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          context: {
+            client: {
+              clientName: 'IOS',
+              clientVersion: '20.10.4',
+              deviceMake: 'Apple',
+              deviceModel: 'iPhone16,2',
+              hl: 'ar',
+              gl: 'EG'
+            }
+          },
+          videoId: videoId
+        })
+      }
+    };
+  }
+
   MT.transcript = {
     findPlayerResponse: findPlayerResponse,
     pickTrack: pickTrack,
     parseTimedText: parseTimedText,
     groupSegments: groupSegments,
     toPromptLines: toPromptLines,
-    decodeEntities: decodeEntities
+    decodeEntities: decodeEntities,
+    videoIdFromUrl: videoIdFromUrl,
+    iosPlayerRequest: iosPlayerRequest
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = MT.transcript;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

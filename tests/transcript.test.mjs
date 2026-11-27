@@ -37,3 +37,29 @@ test('toPromptLines caps length with [seconds] format', () => {
   const lines = T.toPromptLines(T.parseTimedText(xml), 14000);
   assert.ok(lines.includes('[2] مرحبا'));
 });
+
+test('videoIdFromUrl extracts the watch id', () => {
+  assert.equal(T.videoIdFromUrl('https://www.youtube.com/watch?v=gIGGhFlGgLI&t=3s'), 'gIGGhFlGgLI');
+  assert.equal(T.videoIdFromUrl('https://www.youtube.com/results?search_query=x'), null);
+  assert.equal(T.videoIdFromUrl(''), null);
+});
+
+test('iosPlayerRequest builds an unauthenticated iOS player call', () => {
+  const req = T.iosPlayerRequest('gIGGhFlGgLI');
+  assert.ok(req.url.startsWith('https://www.youtube.com/youtubei/v1/player'));
+  assert.equal(req.options.method, 'POST');
+  assert.equal(req.options.credentials, 'omit');
+  const body = JSON.parse(req.options.body);
+  assert.equal(body.context.client.clientName, 'IOS');
+  assert.equal(body.videoId, 'gIGGhFlGgLI');
+});
+
+test('parseTimedText handles the classic iOS transcript format', () => {
+  const classic = '<?xml version="1.0" encoding="utf-8" ?><transcript>' +
+    '<text start="21.02" dur="6.16">السلام عليكم</text>' +
+    '<text start="27.18" dur="3.5">أهلاً بكم</text></transcript>';
+  const segs = T.parseTimedText(classic);
+  assert.equal(segs.length, 2);
+  assert.equal(segs[0].start, 21.02);
+  assert.equal(segs[0].text, 'السلام عليكم');
+});
