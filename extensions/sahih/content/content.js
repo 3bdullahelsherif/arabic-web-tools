@@ -58,6 +58,14 @@
 
   function hideBtn() { if (btn) { btn.remove(); btn = null; } }
 
+  /* Arabic plural-correct label for the batch-fix button. */
+  function fixCountLabel(n) {
+    if (n === 1) return 'خطأ واحد مؤكد';
+    if (n === 2) return 'خطأين مؤكدين';
+    if (n >= 3 && n <= 10) return n + ' أخطاء مؤكدة';
+    return n + ' خطأ مؤكداً';
+  }
+
   function openPanel() {
     if (!activeEl) return;
     if (host) { closePanel(); return; }
@@ -126,7 +134,7 @@
       var safeCount = issues.filter(function (i) { return i.safe; }).length;
       if (safeCount) {
         var all = el('button', 'at-btn');
-        all.textContent = '✓ صحح ' + safeCount + ' خطأ مؤكداً دفعة واحدة';
+        all.textContent = '✓ صحح ' + fixCountLabel(safeCount) + ' دفعة واحدة';
         all.style.marginTop = '4px';
         all.addEventListener('click', function () {
           setText(activeEl, SahihRules.applySafeFixes(getText(activeEl)));

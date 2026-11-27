@@ -245,7 +245,7 @@
               });
               if (label.textContent !== (q.options || [])[q.answerIndex]) label.classList.add('wrong');
               else done++;
-              var ex = el('div', 'expl'); ex.textContent = '💡 ' + (q.explanation || '');
+              var ex = el('div', 'expl'); ex.textContent = 'التفسير: ' + (q.explanation || '');
               box.appendChild(ex);
               score.style.display = '';
               score.textContent = 'أجبت صحيحاً عن ' + done + ' من ' + total;

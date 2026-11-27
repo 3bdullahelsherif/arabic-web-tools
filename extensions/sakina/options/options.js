@@ -33,7 +33,7 @@
     });
     var start = document.createElement('input'); start.type = 'time'; start.value = s.start || '16:00';
     var end = document.createElement('input'); end.type = 'time'; end.value = s.end || '18:00';
-    var del = document.createElement('button'); del.textContent = '🗑'; del.type = 'button';
+    var del = document.createElement('button'); del.textContent = 'حذف'; del.type = 'button';
     del.className = 'secondary';
     del.addEventListener('click', function () { row.remove(); });
     row.appendChild(days); row.appendChild(start); row.appendChild(end); row.appendChild(del);
