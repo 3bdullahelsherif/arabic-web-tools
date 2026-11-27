@@ -74,6 +74,7 @@
     var issues = SahihRules.analyze(text);
 
     host = document.createElement('div');
+    host.id = 'sahih-host';
     shadow = host.attachShadow({ mode: 'open' });
     var st = el('style'); st.textContent = AT.panelCSS;
     shadow.appendChild(st);
