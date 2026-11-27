@@ -1,0 +1,32 @@
+#qari-bar {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 2147483646;
+  display: flex;
+  gap: 6px;
+  background: #1e40af;
+  border-radius: 30px;
+  padding: 8px 10px;
+  box-shadow: 0 3px 16px rgba(0, 0, 0, 0.35);
+  direction: rtl;
+  font-family: 'Segoe UI', Tahoma, 'Noto Kufi Arabic', sans-serif;
+}
+#qari-bar button {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border: 0;
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#qari-bar button:hover { background: rgba(255, 255, 255, 0.3); }
+#qari-bar button.playing { background: #16a34a; }
+html.qari-big-1 { font-size: 112.5% !important; }
+html.qari-big-2 { font-size: 125% !important; }
+html.qari-big-3 { font-size: 140% !important; }
+html.qari-dyslexia body { letter-spacing: 0.06em !important; line-height: 2 !important; word-spacing: 0.1em !important; }

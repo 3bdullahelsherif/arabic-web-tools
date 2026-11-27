@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>إعدادات سكينة</title>
+  <link rel="stylesheet" href="../../dirassa/vendor/ai-options.css">
+  <style>
+    .grid { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+    .grid label { display: inline-flex; gap: 6px; align-items: center; font-weight: 400 !important; margin: 0 !important; }
+    #sessions .srow { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+    #sessions input[type=time] { padding: 6px; border: 1px solid #d1d5db; border-radius: 8px; }
+    .days label { font-size: 12px; }
+    .days { display: flex; gap: 6px; }
+  </style>
+</head>
+<body>
+  <div class="at-opt">
+    <h1>🕌 إعدادات سكينة</h1>
+    <p class="sub">يُحسب وقت الصلاة يومياً لمدينتك، وتُحجب المواقع المشتتة أثناء الصلاة وجلسات المذاكرة. بدون زر تخطي.</p>
+
+    <label><input type="checkbox" id="enabled" style="width:16px;height:16px"> تفعيل الحجب</label>
+
+    <h2>مواقيت الصلاة</h2>
+    <label for="city">المدينة</label>
+    <input type="text" id="city" placeholder="Cairo">
+    <label for="country">الدولة</label>
+    <input type="text" id="country" placeholder="Egypt">
+    <label for="method">طريقة الحساب</label>
+    <select id="method">
+      <option value="5">هيئة المساحة المصرية</option>
+      <option value="4">أم القرى</option>
+      <option value="3">رابطة العالم الإسلامي</option>
+      <option value="2">ISNA</option>
+      <option value="1">كراتشي</option>
+    </select>
+    <label for="blockMinutes">مدة الحجب بعد الأذان (دقيقة)</label>
+    <input type="text" id="blockMinutes" placeholder="25">
+    <div class="grid" style="margin-top:10px">
+      <label><input type="checkbox" id="p-fajr"> الفجر</label>
+      <label><input type="checkbox" id="p-dhuhr"> الظهر</label>
+      <label><input type="checkbox" id="p-asr"> العصر</label>
+      <label><input type="checkbox" id="p-maghrib"> المغرب</label>
+      <label><input type="checkbox" id="p-isha"> العشاء</label>
+    </div>
+
+    <h2>المواقع المحجوبة (موقع في كل سطر)</h2>
+    <textarea id="sites" rows="6" style="direction:ltr;text-align:left"></textarea>
+
+    <h2>جلسات المذاكرة الأسبوعية</h2>
+    <div id="sessions"></div>
+    <button id="addSession" class="secondary" type="button">+ أضف جلسة</button>
+
+    <div class="row">
+      <button id="saveBtn">حفظ</button>
+      <span id="status"></span>
+    </div>
+    <!-- عناصر مخفية يتوقعها القالب المشترك -->
+    <div style="display:none">
+      <select id="provider"></select><input id="apiKey"><input id="model"><input id="baseUrl">
+      <div id="baseUrlRow"></div><button id="testBtn"></button><button id="clearBtn"></button><a id="keyLink"></a>
+    </div>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>

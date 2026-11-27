@@ -1,0 +1,214 @@
+/* Mulakhas - content script: summarize button + transcript/chapter panel on YouTube. */
+(function () {
+  'use strict';
+  var btn = null, host = null, shadow = null;
+  var segments = null; /* cached transcript for current video */
+
+  function isWatch() { return location.pathname === '/watch'; }
+
+  function el(tag, cls) {
+    var d = document.createElement(tag);
+    if (cls) d.className = cls;
+    return d;
+  }
+
+  function ensureButton() {
+    if (!isWatch() || btn) return;
+    btn = document.createElement('button');
+    btn.id = 'mulakhas-btn';
+    btn.textContent = '✦ لخّص الفيديو';
+    btn.addEventListener('click', function () { openPanel(); });
+    document.documentElement.appendChild(btn);
+  }
+
+  function removeButton() {
+    if (btn) { btn.remove(); btn = null; }
+    closePanel();
+  }
+
+  function closePanel() {
+    if (host) { host.remove(); host = null; shadow = null; }
+  }
+
+  /* YouTube SPA navigation */
+  window.addEventListener('yt-navigate-finish', function () {
+    segments = null;
+    if (isWatch()) ensureButton(); else removeButton();
+  });
+  if (isWatch()) ensureButton();
+
+  async function loadTranscript() {
+    if (segments) return segments;
+    var html = await (await fetch(location.href, { credentials: 'include' })).text();
+    var pr = MT.transcript.findPlayerResponse(html);
+    var track = MT.transcript.pickTrack(pr);
+    if (!track) throw new Error('لا توجد ترجمة متاحة لهذا الفيديو');
+    var xml = await (await fetch(track.baseUrl, { credentials: 'include' })).text();
+    segments = MT.transcript.parseTimedText(xml);
+    if (!segments.length) throw new Error('تعذر قراءة الترجمة');
+    return segments;
+  }
+
+  function video() { return document.querySelector('video'); }
+  function seek(seconds) {
+    var v = video();
+    if (v) { v.currentTime = seconds; v.play(); }
+  }
+
+  function aiCall(prompt) {
+    return new Promise(function (resolve, reject) {
+      chrome.runtime.sendMessage({ type: 'AT_AI_GENERATE', prompt: prompt }, function (res) {
+        if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
+        else if (res && res.ok) resolve(res.text);
+        else { var e = new Error(res && res.error || 'خطأ'); e.code = res && res.code; reject(e); }
+      });
+    });
+  }
+
+  function openPanel() {
+    if (host) { closePanel(); return; }
+    host = document.createElement('div');
+    shadow = host.attachShadow({ mode: 'open' });
+    var style = el('style'); style.textContent = AT.panelCSS;
+    shadow.appendChild(style);
+
+    var panel = el('div', 'at-panel');
+    var header = el('div', 'at-header');
+    header.style.background = '#dc2626';
+    var title = el('span', 'at-title'); title.textContent = '✦ ملخص الفيديو';
+    var optBtn = el('button'); optBtn.textContent = '⚙';
+    optBtn.addEventListener('click', function () { chrome.runtime.sendMessage({ type: 'AT_OPEN_OPTIONS' }); });
+    var closeBtn = el('button'); closeBtn.textContent = '✕';
+    closeBtn.addEventListener('click', closePanel);
+    header.appendChild(title); header.appendChild(optBtn); header.appendChild(closeBtn);
+
+    var tabs = el('div', 'at-tabs');
+    var body = el('div', 'at-body');
+    [['chapters', 'الملخص'], ['transcript', 'الترجمة']].forEach(function (td, i) {
+      var b = el('button'); b.textContent = td[1];
+      if (i === 0) b.className = 'active';
+      b.addEventListener('click', function () {
+        tabs.querySelectorAll('button').forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active');
+        renderTab(td[0], body);
+      });
+      tabs.appendChild(b);
+    });
+
+    panel.appendChild(header); panel.appendChild(tabs); panel.appendChild(body);
+    var footer = el('div', 'at-footer');
+    footer.textContent = 'Mulakhas - مفتوح المصدر، مجاني';
+    panel.appendChild(footer);
+    shadow.appendChild(panel);
+    document.documentElement.appendChild(host);
+    renderTab('chapters', body);
+  }
+
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
+
+  function note(body, text, warn) {
+    var n = el('div', 'at-note' + (warn ? ' warn' : '')); n.textContent = text;
+    body.appendChild(n); return n;
+  }
+
+  function timestampLink(sec) {
+    var a = el('a');
+    a.textContent = '▶ ' + AT.arabic.secondsToTime(sec);
+    a.href = '#';
+    a.style.cssText = 'color:#dc2626;font-weight:700;text-decoration:none;margin-left:8px;direction:ltr;display:inline-block';
+    a.addEventListener('click', function (e) { e.preventDefault(); seek(sec); });
+    return a;
+  }
+
+  async function renderTab(name, body) {
+    body.innerHTML = '';
+    var sp = el('div', 'at-spinner'); body.appendChild(sp);
+    try {
+      var segs = await loadTranscript();
+      sp.remove();
+      if (name === 'transcript') renderTranscript(body, segs);
+      else renderChapters(body, segs);
+    } catch (e) {
+      sp.remove();
+      note(body, e.message, true);
+    }
+  }
+
+  function renderTranscript(body, segs) {
+    note(body, 'الترجمة الكاملة مجاناً بدون مفتاح. اضغط أي وقت للانتقال إليه.');
+    var search = el('input');
+    search.placeholder = 'ابحث في الترجمة...';
+    search.style.cssText = 'width:100%;padding:8px 12px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:10px;font-family:inherit;box-sizing:border-box';
+    body.appendChild(search);
+    var list = el('div');
+    body.appendChild(list);
+    function draw(filter) {
+      list.innerHTML = '';
+      MT.transcript.groupSegments(segs, 30).forEach(function (g) {
+        if (filter && g.text.indexOf(filter) === -1) return;
+        var row = el('div');
+        row.style.cssText = 'margin-bottom:10px;line-height:1.9';
+        row.appendChild(timestampLink(g.seconds));
+        var t = el('span'); t.textContent = g.text;
+        row.appendChild(t);
+        list.appendChild(row);
+      });
+    }
+    search.addEventListener('input', function () { draw(search.value.trim()); });
+    draw('');
+  }
+
+  function renderChapters(body, segs) {
+    note(body, 'الفيديو فيه ' + segs.length + ' مقطع ترجمة. التلخيص بالذكاء الاصطناعي يحتاج مفتاحك المجاني.');
+    var btn = el('button', 'at-btn');
+    btn.textContent = '✦ لخّص بالذكاء الاصطناعي';
+    body.appendChild(btn);
+    btn.addEventListener('click', async function () {
+      btn.disabled = true;
+      var sp = el('div', 'at-spinner'); body.appendChild(sp);
+      try {
+        var text = await aiCall(AT.prompts.youtubeSummary(MT.transcript.toPromptLines(segs)));
+        sp.remove();
+        var sections;
+        try {
+          var m = String(text).match(/\[[\s\S]*\]/);
+          sections = JSON.parse(m ? m[0] : text);
+        } catch (e) {
+          note(body, text);
+          return;
+        }
+        body.querySelector('.at-note') && body.querySelector('.at-note').remove();
+        btn.remove();
+        (Array.isArray(sections) ? sections : []).forEach(function (s) {
+          var card = el('div', 'at-card');
+          card.style.cursor = 'default';
+          var head = el('div');
+          head.appendChild(timestampLink(typeof s.seconds === 'number' ? s.seconds : (AT.arabic.timeToSeconds(s.time) || 0)));
+          var t = el('strong'); t.textContent = s.title || '';
+          head.appendChild(t);
+          card.appendChild(head);
+          var ul = el('ul');
+          ul.style.cssText = 'padding-right:18px;margin-top:6px;line-height:1.9';
+          (s.points || []).forEach(function (p) {
+            var li = el('li'); li.textContent = p; ul.appendChild(li);
+          });
+          card.appendChild(ul);
+          body.appendChild(card);
+        });
+      } catch (e) {
+        sp.remove();
+        btn.disabled = false;
+        if (e.code === 'NO_API_KEY') {
+          var n = note(body, 'أضف مفتاحاً مجانياً من الإعدادات أولاً.', true);
+          var b2 = el('button', 'at-btn secondary');
+          b2.textContent = 'فتح الإعدادات'; b2.style.marginTop = '8px';
+          b2.addEventListener('click', function () { chrome.runtime.sendMessage({ type: 'AT_OPEN_OPTIONS' }); });
+          n.appendChild(document.createElement('br'));
+          n.appendChild(b2);
+        } else note(body, 'خطأ: ' + e.message, true);
+      }
+    });
+  }
+
+  window.__mulakhas = { open: openPanel, loadTranscript: loadTranscript, version: '0.1.0' };
+})();

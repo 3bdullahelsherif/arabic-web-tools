@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Sakina سكينة - حاجب المواقع للصلاة والمذاكرة",
+  "version": "0.1.0",
+  "description": "Blocks distracting websites during prayer times (auto-calculated daily for your city) and your study sessions. No override button. يحجب المواقع المشتتة وقت الصلاة وجلسات المذاكرة، بدون زر تخطي.",
+  "author": "Abdullah Elsherif",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "options_page": "options/options.html",
+  "permissions": ["declarativeNetRequest", "storage", "alarms"],
+  "host_permissions": ["https://api.aladhan.com/"],
+  "background": { "service_worker": "background/background.js" }
+}

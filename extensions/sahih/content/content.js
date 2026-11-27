@@ -1,0 +1,211 @@
+/* Sahih - content script: "صحح ✓" button on focused text fields + fixes panel. */
+(function () {
+  'use strict';
+  var activeEl = null, btn = null, host = null, shadow = null;
+
+  function el(tag, cls) {
+    var d = document.createElement(tag);
+    if (cls) d.className = cls;
+    return d;
+  }
+
+  function isEditable(n) {
+    if (!n || n.nodeType !== 1) return false;
+    if (n.tagName === 'TEXTAREA') return true;
+    if (n.tagName === 'INPUT') {
+      var t = (n.type || 'text').toLowerCase();
+      return ['text', 'search', 'email', 'url', 'tel', ''].indexOf(t) !== -1;
+    }
+    return n.isContentEditable;
+  }
+
+  function getText(n) {
+    return n.isContentEditable ? n.innerText : (n.value || '');
+  }
+
+  function setText(n, text) {
+    if (n.isContentEditable) n.innerText = text;
+    else n.value = text;
+    n.dispatchEvent(new Event('input', { bubbles: true }));
+    n.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  document.addEventListener('focusin', function (e) {
+    if (isEditable(e.target)) {
+      activeEl = e.target;
+      showBtn(e.target);
+    }
+  });
+
+  document.addEventListener('focusout', function () {
+    setTimeout(function () {
+      if (!host && btn && document.activeElement !== btn) hideBtn();
+    }, 200);
+  });
+
+  function showBtn(target) {
+    hideBtn();
+    var r = target.getBoundingClientRect();
+    btn = document.createElement('button');
+    btn.id = 'sahih-btn';
+    btn.textContent = '✓ صحيح';
+    btn.style.top = (window.scrollY + r.top - 32) + 'px';
+    btn.style.left = (window.scrollX + r.left + 4) + 'px';
+    btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    btn.addEventListener('click', function () { openPanel(); });
+    document.documentElement.appendChild(btn);
+  }
+
+  function hideBtn() { if (btn) { btn.remove(); btn = null; } }
+
+  function openPanel() {
+    if (!activeEl) return;
+    if (host) { closePanel(); return; }
+    hideBtn();
+    var text = getText(activeEl);
+    var issues = SahihRules.analyze(text);
+
+    host = document.createElement('div');
+    shadow = host.attachShadow({ mode: 'open' });
+    var st = el('style'); st.textContent = AT.panelCSS;
+    shadow.appendChild(st);
+    var panel = el('div', 'at-panel');
+    panel.style.width = '340px';
+    var header = el('div', 'at-header');
+    header.style.background = '#16a34a';
+    var title = el('span', 'at-title'); title.textContent = '✓ صحيح';
+    var closeBtn = el('button'); closeBtn.textContent = '✕';
+    closeBtn.addEventListener('click', closePanel);
+    header.appendChild(title); header.appendChild(closeBtn);
+    var body = el('div', 'at-body');
+    panel.appendChild(header); panel.appendChild(body);
+    shadow.appendChild(panel);
+    document.documentElement.appendChild(host);
+
+    if (!text.trim()) {
+      note(body, 'الحقل فارغ - اكتب شيئاً أولاً.', true);
+      return;
+    }
+    if (!issues.length) {
+      note(body, '✓ لم أجد أخطاء شائعة. النص سليم حسب قواعد صحيح.');
+    } else {
+      note(body, 'وجدت ' + issues.length + ' ملاحظة:');
+      issues.forEach(function (iss) {
+        var card = el('div', 'at-card');
+        card.style.cursor = 'default';
+        var row = el('div');
+        row.innerHTML = '';
+        var w = el('s'); w.textContent = iss.wrong; w.style.color = '#b91c1c';
+        var arrow = el('span'); arrow.textContent = ' ← ';
+        var f = el('strong'); f.textContent = iss.fix; f.style.color = '#15803d';
+        row.appendChild(w); row.appendChild(arrow); row.appendChild(f);
+        card.appendChild(row);
+        var lab = el('div'); lab.textContent = iss.label;
+        lab.style.cssText = 'font-size:11.5px;color:#6b7280;margin-top:4px';
+        card.appendChild(lab);
+        if (!iss.safe) {
+          var sug = el('div'); sug.textContent = 'اقتراح - راجعه بنفسك قبل التطبيق';
+          sug.style.cssText = 'font-size:11px;color:#b45309;margin-top:2px';
+          card.appendChild(sug);
+        }
+        var apply = el('button', 'at-btn secondary');
+        apply.textContent = 'طبّق هذا التصحيح';
+        apply.style.cssText = 'margin-top:8px;font-size:12px;padding:5px 10px';
+        apply.addEventListener('click', function () {
+          var current = getText(activeEl);
+          var idx = current.indexOf(iss.wrong);
+          if (idx !== -1) {
+            setText(activeEl, current.slice(0, idx) + iss.fix + current.slice(idx + iss.wrong.length));
+            card.style.opacity = '.45';
+            apply.disabled = true;
+          }
+        });
+        card.appendChild(apply);
+        body.appendChild(card);
+      });
+      var safeCount = issues.filter(function (i) { return i.safe; }).length;
+      if (safeCount) {
+        var all = el('button', 'at-btn');
+        all.textContent = '✓ صحح ' + safeCount + ' خطأ مؤكداً دفعة واحدة';
+        all.style.marginTop = '4px';
+        all.addEventListener('click', function () {
+          setText(activeEl, SahihRules.applySafeFixes(getText(activeEl)));
+          closePanel();
+        });
+        body.insertBefore(all, body.children[1]);
+      }
+    }
+
+    var aiBtn = el('button', 'at-btn secondary');
+    aiBtn.textContent = '✦ تدقيق أعمق بالذكاء الاصطناعي';
+    aiBtn.style.marginTop = '12px';
+    aiBtn.addEventListener('click', function () {
+      aiBtn.disabled = true;
+      var sp = el('div', 'at-spinner'); body.appendChild(sp);
+      chrome.runtime.sendMessage(
+        { type: 'AT_AI_GENERATE', prompt: AT.prompts.grammarCorrect(getText(activeEl).slice(0, 4000)) },
+        function (res) {
+          sp.remove();
+          aiBtn.disabled = false;
+          if (res && res.ok) {
+            var corrected = null;
+            try {
+              var m = String(res.text).match(/\{[\s\S]*\}/);
+              corrected = JSON.parse(m ? m[0] : res.text);
+            } catch (e) {}
+            if (corrected && corrected.corrected) {
+              var n = el('div', 'at-note');
+              n.textContent = 'النص بعد التدقيق:';
+              body.appendChild(n);
+              var box = el('div', 'at-result');
+              box.textContent = corrected.corrected;
+              body.appendChild(box);
+              (corrected.notes || []).forEach(function (x) {
+                var p = el('div'); p.textContent = '• ' + x;
+                p.style.cssText = 'font-size:12.5px;color:#6b7280;margin-top:6px;line-height:1.7';
+                body.appendChild(p);
+              });
+              var applyAi = el('button', 'at-btn');
+              applyAi.textContent = 'استبدل النص بالمصحح';
+              applyAi.style.marginTop = '10px';
+              applyAi.addEventListener('click', function () {
+                setText(activeEl, corrected.corrected);
+                closePanel();
+              });
+              body.appendChild(applyAi);
+            } else {
+              renderPlain(body, res.text);
+            }
+          } else if (res && res.code === 'NO_API_KEY') {
+            note(body, 'التدقيق بالذكاء الاصطناعي يحتاج مفتاحاً مجانياً من الإعدادات.', true);
+          } else {
+            note(body, 'خطأ: ' + ((res && res.error) || 'غير معروف'), true);
+          }
+        });
+    });
+    body.appendChild(aiBtn);
+  }
+
+  function note(body, text, warn) {
+    var n = el('div', 'at-note' + (warn ? ' warn' : ''));
+    n.textContent = text;
+    body.appendChild(n);
+  }
+
+  function renderPlain(body, text) {
+    var box = el('div', 'at-result'); box.textContent = text;
+    body.appendChild(box);
+  }
+
+  function closePanel() {
+    if (host) { host.remove(); host = null; shadow = null; }
+  }
+
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
+
+  chrome.runtime.onMessage.addListener(function (msg) {
+    if (msg && msg.type === 'SAHIH_CHECK_ACTIVE' && activeEl) openPanel();
+  });
+
+  window.__sahih = { analyze: SahihRules.analyze, version: '0.1.0' };
+})();

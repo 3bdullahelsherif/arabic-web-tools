@@ -1,0 +1,17 @@
+/* Page-level styles: only the floating chip lives outside the shadow root. */
+#dirassa-chip {
+  position: fixed;
+  z-index: 2147483646;
+  background: #0d9488;
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-family: 'Segoe UI', Tahoma, 'Noto Kufi Arabic', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+  direction: rtl;
+}
+#dirassa-chip:hover { background: #0f766e; }

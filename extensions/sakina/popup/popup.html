@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, 'Noto Kufi Arabic', sans-serif; width: 300px; margin: 0; background: #f9fafb; color: #1f2937; }
+    .head { background: #4c1d95; color: #fff; padding: 14px 16px; }
+    .head h1 { font-size: 16px; margin: 0; }
+    .head p { font-size: 12px; margin: 4px 0 0; opacity: .9; }
+    .body { padding: 14px 16px; font-size: 13px; line-height: 1.9; }
+    #state { border-radius: 10px; padding: 12px; text-align: center; font-weight: 700; margin-bottom: 10px; }
+    #state.free { background: #dcfce7; color: #15803d; }
+    #state.blocked { background: #fee2e2; color: #b91c1c; }
+    button { width: 100%; padding: 9px; background: #7c3aed; color: #fff; border: 0; border-radius: 8px; font-family: inherit; font-size: 13px; cursor: pointer; margin-top: 6px; }
+    button.secondary { background: #e5e7eb; color: #374151; }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <h1>🕌 سكينة</h1>
+    <p>حجب المواقع وقت الصلاة والمذاكرة</p>
+  </div>
+  <div class="body">
+    <div id="state">...</div>
+    <div id="next" style="text-align:center;color:#6b7280;font-size:12.5px"></div>
+    <button id="focus30">▶ ابدأ جلسة مذاكرة ٣٠ دقيقة الآن</button>
+    <button id="opt" class="secondary">⚙ الإعدادات</button>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, 'Noto Kufi Arabic', sans-serif; width: 300px; margin: 0; background: #f9fafb; color: #1f2937; }
+    .head { background: #1e40af; color: #fff; padding: 14px 16px; }
+    .head h1 { font-size: 16px; margin: 0; }
+    .head p { font-size: 12px; margin: 4px 0 0; opacity: .9; }
+    .body { padding: 14px 16px; font-size: 13px; line-height: 1.9; }
+    label { display: block; font-weight: 700; font-size: 12.5px; margin: 10px 0 4px; }
+    select, input[type=range] { width: 100%; }
+    select { padding: 7px; border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit; }
+    button { width: 100%; padding: 9px; background: #1e40af; color: #fff; border: 0; border-radius: 8px; font-family: inherit; font-size: 13px; cursor: pointer; margin-top: 10px; }
+    .secondary { background: #e5e7eb !important; color: #374151 !important; }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <h1>🔊 قارئ</h1>
+    <p>اقرأ أي صفحة بصوت عربي، كبّر الخط، بسّط النص</p>
+  </div>
+  <div class="body">
+    <button id="toggle">إظهار / إخفاء شريط القراءة في الصفحة</button>
+    <label for="voice">الصوت العربي</label>
+    <select id="voice"></select>
+    <label for="rate">سرعة القراءة: <span id="rateVal">1.0</span></label>
+    <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1">
+    <button id="opt" class="secondary">⚙ إعدادات مفتاح التبسيط (AI)</button>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

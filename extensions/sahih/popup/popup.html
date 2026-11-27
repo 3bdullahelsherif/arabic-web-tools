@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, 'Noto Kufi Arabic', sans-serif; width: 300px; margin: 0; background: #f9fafb; color: #1f2937; }
+    .head { background: #16a34a; color: #fff; padding: 14px 16px; }
+    .head h1 { font-size: 16px; margin: 0; }
+    .head p { font-size: 12px; margin: 4px 0 0; opacity: .9; }
+    .body { padding: 14px 16px; font-size: 13px; line-height: 1.9; }
+    button { width: 100%; padding: 9px; background: #16a34a; color: #fff; border: 0; border-radius: 8px; font-family: inherit; font-size: 13px; cursor: pointer; }
+    .secondary { background: #e5e7eb !important; color: #374151 !important; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <h1>✓ صحيح</h1>
+    <p>مدقق إملائي عربي يعمل في أي مربع نص</p>
+  </div>
+  <div class="body">
+    اضغط داخل أي مربع كتابة (واتساب، جيميل، تويتر...) وسيظهر لك زر «✓ صحيح». التدقيق القاعدي يعمل بدون إنترنت وبدون مفتاح.
+    <button id="opt" class="secondary">⚙ إعدادات مفتاح الذكاء الاصطناعي</button>
+  </div>
+  <div id="status" style="padding:10px 16px;font-size:12.5px;border-top:1px solid #e5e7eb">...</div>
+  <script src="../vendor/ai.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
